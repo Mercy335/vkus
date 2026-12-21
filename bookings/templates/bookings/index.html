@@ -1,0 +1,1796 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Кафе «Вкус»</title>
+    
+    <!-- Favicon -->
+    <link rel="icon" type="image/png" href="{% static 'bookings/images/favicon.jpg' %}">
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" />
+    
+    <style>
+        /* ===== ОБЩИЕ СТИЛИ ===== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f0eb;
+            color: #3d2b1f;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* ===== ШАПКА ===== */
+        /* ===== ШАПКА ===== */
+        .header {
+            background: #3e2723;
+            box-shadow: 0 2px 20px rgba(0, 0, 0, 0.08);
+            padding: 15px 0;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            border-bottom: 3px solid #d4a373;
+        }
+
+        .header .container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        /* ===== ЛЕВАЯ ЧАСТЬ ===== */
+        @media (max-width: 768px) {
+            .header-left {
+                flex: 1;
+                display: flex;
+                align-items: center;
+                justify-content: flex-start;
+            }
+
+            .header-phone {
+                display: flex;
+                flex-direction: column;
+                gap: 2px;
+            }
+        }
+
+        .phone-label {
+            color: #a67c6b;
+            font-size: 12px;
+            font-weight: 400;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            white-space: nowrap;
+        }
+
+        .phone-number {
+            color: #d38146;
+            font-size: 18px;
+            font-weight: 700;
+            text-decoration: none;
+            transition: color 0.3s;
+            white-space: nowrap;
+        }
+
+        .phone-number:hover {
+            color: #fff;
+        }
+
+        /* ===== ЦЕНТР ===== */
+        .header-center {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            flex: 0 0 auto;
+            justify-content: center;
+        }
+
+        .header-logo {
+            height: 50px;
+            width: 50px;
+            object-fit: contain;
+            border-radius: 50%;
+        }
+
+        .header-title {
+            font-size: 24px;
+            font-weight: 700;
+            color: #d38146;
+            letter-spacing: 1px;
+        }
+
+        .header-title span {
+            font-weight: 300;
+            color: #a67c6b;
+            font-size: 16px;
+        }
+
+        /* ===== ПРАВАЯ ЧАСТЬ ===== */
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            flex: 1;
+            justify-content: flex-end;
+        }
+
+        .cart-icon-link {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+            font-size: 22px;        /* как у .header-title */
+            font-weight: 700;       /* как у .header-title */
+            letter-spacing: 1px;    /* как у .header-title */
+            color: #d38146;
+            transition: color 0.3s;
+            white-space: nowrap;
+        }
+
+        .cart-icon-link:hover {
+            color: #fff;
+        }
+
+        .cart-badge {
+            position: absolute;
+            top: -8px;
+            right: -12px;
+            background: #a50e0e;
+            color: white;
+            font-size: 12px;
+            font-weight: 700;
+            border-radius: 50%;
+            padding: 2px 8px;
+            min-width: 20px;
+            text-align: center;
+            display: none;
+        }
+
+        
+
+        
+
+        @keyframes pulse {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(30, 126, 52, 0.4); }
+            50% { box-shadow: 0 0 0 8px rgba(30, 126, 52, 0); }
+        }
+
+        /* ===== НАВИГАЦИЯ ПО БЛЮДАМ ===== */
+        .menu-nav {
+            background: #4e342e;
+            padding: 12px 0;
+            border-bottom: 1px solid #e8d5c4;
+            position: sticky;
+            top: 0; /* Прижимаем к верху */
+            z-index: 999;
+            width: 100%;
+        }
+
+        /* Для десктопа — отступ от шапки */
+        @media (min-width: 769px) {
+            .menu-nav {
+                top: 81px; /* Высота шапки на ПК */
+            }
+        }
+
+        /* Для мобилок — шапка меньше */
+        @media (max-width: 768px) {
+            .menu-nav {
+                top: 0;
+                padding: 10px 0;
+            }
+        }
+
+        .menu-nav .container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: nowrap;
+            overflow-x: auto;
+            padding: 0 15px;
+            scrollbar-width: none; /* Firefox */
+            -ms-overflow-style: none; /* IE/Edge */
+        }
+
+        .menu-nav .container::-webkit-scrollbar {
+            display: none; /* Chrome/Safari */
+        }
+
+        .menu-nav a {
+            color: #4e342e;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 14px;
+            padding: 6px 14px;
+            border-radius: 20px;
+            transition: all 0.3s;
+            background: #f5ede6;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+        .menu-nav a:hover {
+            background: #8b4513;
+            color: white;
+        }
+
+        /* ===== ГЕРОЙ СЕКЦИЯ ===== */
+        .hero {
+            background: linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.6)), 
+                    url("{% static 'bookings/images/fon.jpg' %}");
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            color: rgb(252, 251, 251);
+            padding: 100px 0;
+            text-align: center;
+            border-radius: 0 0 50px 50px;
+            margin-bottom: 40px;
+            min-height: 450px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .hero h1 {
+            font-size: 52px;
+            margin-bottom: 15px;
+            text-shadow: 0 2px 20px rgba(0, 0, 0, 0.5);
+        }
+
+        .hero p {
+            font-size: 22px;
+            opacity: 0.95;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        /* ===== БЛОКИ С БЛЮДАМИ ===== */
+        .menu-section {
+            margin-bottom: 60px;
+        }
+
+        /* ===== ОТСТУП ДЛЯ ЯКОРЕЙ (чтобы не наезжала навигация) ===== */
+        .menu-section {
+            scroll-margin-top: 140px;  /* Отступ для скролла к якорю */
+        /* 140px = 81px (навигация) + 59px (запас) */
+        }
+
+        .menu-section h2 {
+            font-size: 32px;
+            color: #6d4c41;
+            border-left: 5px solid #d4a373;
+            padding-left: 20px;
+            margin-bottom: 30px;
+        }
+
+        .menu-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 25px;
+        }
+
+        .menu-item {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+            transition: all 0.3s;
+            border: 1px solid #e8d5c4;
+            display: flex;
+            flex-direction: column;
+            height: 100%; /* Растягиваем на всю высоту грида */
+        }
+
+        .menu-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 35px rgba(0, 0, 0, 0.12);
+        }
+
+        .menu-item-image {
+            width: 100%;
+            height: 200px;
+            background: #e8d5c4;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #a67c6b;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .menu-item-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .menu-item-name {
+            font-size: 18px;
+            font-weight: 700;
+            color: #3d2b1f;
+        }
+
+        .menu-item-desc {
+            color: #a67c6b;
+            font-size: 14px;
+            margin: 5px 0 10px;
+            min-height: 40px;
+        }
+
+        .menu-item-price {
+            font-size: 22px;
+            font-weight: 700;
+            color: #8b4513;
+        }
+
+        .menu-item-price span {
+            font-size: 16px;
+            font-weight: 400;
+            color: #a67c6b;
+        }
+
+       
+
+        
+
+        /* Адаптив для подкатегорий */
+        @media (max-width: 600px) {
+            .menu-subsection .menu-grid {
+                grid-template-columns: 1fr 1fr;
+                gap: 12px;
+            }
+
+            .menu-subtitle {
+                font-size: 18px;
+            }
+
+            .menu-subtitle::after {
+                width: 40px;
+            }
+        }
+
+        @media (max-width: 400px) {
+            .menu-subsection .menu-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        /* ===== КНОПКА В КОРЗИНУ ===== */
+        .btn-add-to-cart {
+            background: #6d4c41;
+            color: white;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 10px;
+            width: 100%;
+            font-weight: 600;
+        }
+
+        .btn-add-to-cart:hover {
+            background: #5d4037;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(139, 69, 19, 0.3);
+        }
+
+        .btn-add-to-cart:active {
+            transform: scale(0.95);
+        }
+
+        .btn-add-to-cart.added {
+            background: #1e7e34;
+        }
+        
+        .btn-add-to-cart.added:hover {
+            background: #166b2a;
+        }
+
+        .menu-item-body {
+            padding: 15px 20px 20px;
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+        }
+
+        .menu-item-body .btn-add-to-cart {
+            margin-top: auto;
+        }
+
+        /* ===== ПОДВАЛ ===== */
+        .footer {
+            background: #2e1b15;
+            color: #e8d5c4;
+            padding: 40px 0;
+            margin-top: 60px;
+            border-radius: 50px 50px 0 0;
+        }
+
+        .footer .container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 30px;
+        }
+
+        .footer h3 {
+            color: #d4a373;
+            margin-bottom: 15px;
+            font-size: 18px;
+        }
+
+        .footer p {
+            margin: 5px 0;
+            font-size: 15px;
+            line-height: 1.6;
+        }
+
+        .footer .social {
+            display: flex;
+            gap: 15px;
+            margin-top: 10px;
+        }
+
+        .footer .social a {
+            color: #e8d5c4;
+            font-size: 24px;
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+
+        .footer .social a:hover {
+            color: #d4a373;
+        }
+
+        
+
+
+
+        
+
+        
+
+        /* ===== TOAST УВЕДОМЛЕНИЕ ===== */
+        .toast {
+          position: fixed;
+          bottom: 30px;
+          right: 30px;
+          background: #1e7e34;
+          color: white;
+          padding: 18px 25px;
+          border-radius: 12px;
+          box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+          display: none;
+          align-items: center;
+          gap: 15px;
+          min-width: 300px;
+          max-width: 450px;
+          z-index: 9999;
+          animation: slideIn 0.5s ease;
+          border-left: 5px solid #28a745;
+          font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .toast.show {
+            display: flex;
+        }
+
+        .toast-icon {
+            font-size: 28px;
+            flex-shrink: 0;
+        }
+
+        .toast-content {
+                  flex: 1;
+        }
+
+        .toast-title {
+            font-weight: 700;
+            font-size: 16px;
+            margin-bottom: 3px;
+        }
+
+        .toast-message {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .toast-close {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 22px;
+            cursor: pointer;
+            opacity: 0.7;
+            padding: 0 5px;
+            transition: opacity 0.3s;
+            flex-shrink: 0;
+        }
+
+        .toast-close:hover {
+            opacity: 1;
+        }
+
+        /* Анимация появления */
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        /* Анимация исчезновения */
+        @keyframes slideOut {
+            from {
+                transform: translateX(0);
+                opacity: 1;
+            }
+            to {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+        }
+
+        .toast.hiding {
+            animation: slideOut 0.4s ease forwards;
+        }
+
+        /* Адаптив для мобильных */
+        @media (max-width: 600px) {
+            .toast {
+                bottom: 15px;
+                right: 15px;
+                left: 15px;
+                min-width: auto;
+                padding: 15px 20px;
+            }
+        }
+
+        /* ===== TOAST ДЛЯ ОШИБОК (дополнительно) ===== */
+        .toast.error {
+            background: #a50e0e;
+            border-left-color: #dc3545;
+        }
+
+        .toast.error .toast-icon {
+            content: "❌";
+        }
+
+        /* ===== TOAST ДЛЯ ИНФО (дополнительно) ===== */
+        .toast.info {
+            background: #0c5460;
+            border-left-color: #17a2b8;
+        }
+
+        .toast.info .toast-icon {
+            content: "ℹ️";
+        }
+
+        /* ===== АДАПТИВ ===== */
+        @media (max-width: 768px) {
+            .header .container {
+                flex-direction: column;
+                gap: 10px;
+                text-align: center;
+            }
+
+            .header-left, .header-right {
+                flex: 0 0 auto;
+                width: 100%;
+                justify-content: center;
+            }
+
+            .header-center {
+                flex: 0 0 auto;
+                width: 100%;
+                justify-content: center;
+            }
+
+            .header-title {
+                font-size: 20px;
+            }
+
+            
+
+            .menu-nav a {
+                font-size: 14px;
+                padding: 6px 14px;
+            }
+
+            .hero h1 {
+                font-size: 28px;
+            }
+
+            .menu-grid {
+                grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+                gap: 15px;
+            }
+
+            .modal-content {
+                padding: 25px;
+                margin: 10px;
+            }
+        }
+
+        .menu-item-weight {
+            font-size: 13px;
+            color: #a67c6b;
+            margin-top: 5px;
+        }
+
+        @media (max-width: 480px) {
+            .menu-grid {
+                grid-template-columns: 1fr 1fr;
+                gap: 10px;
+            }
+
+            .menu-item-image {
+                height: 140px;
+            }
+
+            .menu-item-name {
+                font-size: 15px;
+            }
+
+            .menu-item-price {
+                font-size: 18px;
+            }
+        }
+
+        
+
+            
+
+            
+
+            /* ===== SWIPER СЛАЙДЕР ===== */
+            .hero-slider {
+                width: 100%;
+                height: 550px;
+                border-radius: 0 0 50px 50px;
+                overflow: hidden;
+                margin-bottom: 40px;
+            }
+
+            .swiper {
+                width: 100%;
+                height: 100%;
+            }
+
+            .swiper-slide {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                background-size: cover;
+                background-position: center;
+            }
+
+            .swiper-slide .slide-content {
+                color: white;
+                text-align: center;
+                max-width: 700px;
+                padding: 40px;
+            }
+
+            .swiper-slide .slide-content h1 {
+                font-size: 52px;
+                margin-bottom: 15px;
+                text-shadow: 0 2px 20px rgba(0,0,0,0.5);
+            }
+
+            .swiper-slide .slide-content p {
+                font-size: 22px;
+                opacity: 0.95;
+                text-shadow: 0 2px 10px rgba(0,0,0,0.5);
+            }
+
+            .swiper-button-next,
+            .swiper-button-prev {
+                color: white !important;
+                background: rgba(0,0,0,0.3);
+                border-radius: 50%;
+                width: 50px;
+                height: 50px;
+                transition: all 0.3s;
+            }
+
+            .swiper-button-next:hover,
+            .swiper-button-prev:hover {
+                background: rgba(211, 129, 70, 0.8);
+            }
+
+            .swiper-pagination-bullet {
+                background: white !important;
+                opacity: 0.5 !important;
+            }
+
+            .swiper-pagination-bullet-active {
+                background: #d38146 !important;
+                opacity: 1 !important;
+            }
+
+            /* Адаптив */
+            @media (max-width: 768px) {
+                .hero-slider {
+                    height: 400px;
+                }
+                .swiper-slide .slide-content h1 {
+                    font-size: 32px;
+                }
+                .swiper-slide .slide-content p {
+                    font-size: 18px;
+                }
+            }
+
+            @media (max-width: 480px) {
+                .hero-slider {
+                    height: 300px;
+                }
+                .swiper-slide .slide-content h1 {
+                    font-size: 24px;
+                }
+                .swiper-slide .slide-content p {
+                    font-size: 15px;
+                }
+            }
+
+            /* ===== ПРЕДУПРЕЖДЕНИЕ О ФОТО ===== */
+            .disclaimer {
+                text-align: center;
+                padding: 20px 15px;
+                margin: 0 0 20px;
+                color: #a67c6b;
+                font-size: 13px;
+                line-height: 1.5;
+                border-top: 1px solid #e8d5c4;
+            }
+
+            .disclaimer p {
+                max-width: 700px;
+                margin: 0 auto;
+            }
+    </style>
+</head>
+<body>
+
+    <!-- ========== ШАПКА ========== -->
+    <header class="header">
+        <div class="container">
+            <!-- ЛЕВАЯ ЧАСТЬ: Закажите онлайн + телефон -->
+            <div class="header-left">
+                <div class="header-phone">
+                    <span class="phone-label">📞 Закажите онлайн или позвоните</span>
+                    <a href="tel:+79104160799" class="phone-number">+7 (966) 983-90-90</a>
+                </div>
+            </div>
+
+            <!-- ЦЕНТР: Логотип + название -->
+            <div class="header-center">
+                <img src="{% static 'bookings/images/Logo.jpg' %}" alt="Чайхана" class="header-logo">
+                <div class="header-title">
+                    Кафе «Вкус»
+                    <span>| Вкусно и душевно</span>
+                </div>
+            </div>
+
+            <!-- ПРАВАЯ ЧАСТЬ: Корзина + бронирование -->
+            <div class="header-right">
+                <!-- Кнопка возврата к бронированию -->
+                
+                
+                <a href="/cart/" class="cart-icon-link" style="position: relative; text-decoration: none; font-size: 28px; color: #d38146;">
+                    Корзина 🛒
+                    <span id="cartCount" class="cart-badge" style="display: none; position: absolute; top: -8px; right: -12px; background: #a50e0e; color: white; font-size: 12px; font-weight: 700; border-radius: 50%; padding: 2px 8px; min-width: 20px; text-align: center;">0</span>
+                </a>
+                
+            </div>
+        </div>
+    </header>
+
+    
+
+    <!-- ========== СЛАЙДЕР SWIPER ========== -->
+    <section class="hero-slider">
+        <div class="swiper mySwiper">
+            <div class="swiper-wrapper">
+                <!-- Слайд 1 -->
+                <div class="swiper-slide" style="background-image: linear-gradient(rgba(0,0,0,0.4), rgba(0,0,0,0.6)), url('{% static "bookings/images/Glav2.jpg" %}'); background-size: cover; background-position: center;">
+                    <div class="slide-content">
+                        
+                    </div>
+                </div>
+               // <!-- Слайд 2 -->
+              <!--    <div class="swiper-slide" style="background-image: linear-gradient(rgba(0,0,0,0.4), rgba(0,0,0,0.6)), url('{% static "bookings/images/slide1.jpg" %}'); background-size: cover; background-position: center;">
+               //     <div class="slide-content">
+               //         <h1>🎵 Живая музыка</h1>
+               //         <p>Каждую пятницу и субботу в зале европейской и русской кухни</p>
+               //     </div>
+               // </div>
+               //  Слайд 3 
+               // <div class="swiper-slide" style="background-image: linear-gradient(rgba(0,0,0,0.4), rgba(0,0,0,0.6)), url('{% static "bookings/images/slider/jivmuz.jpg" %}'); background-size: cover; background-position: center;">
+                //    <div class="slide-content">
+                        <h1>🍽️ Уютный интерьер</h1>
+                        <p>Проведите время в атмосфере востока</p>
+                    </div>
+                </div>
+                 Слайд 4 
+                <div class="swiper-slide" style="background-image: linear-gradient(rgba(0,0,0,0.4), rgba(0,0,0,0.6)), url('{% static "bookings/images/slider/slide3.jpg" %}'); background-size: cover; background-position: center;">
+                    <div class="slide-content">
+                        <h1>🥘 Традиционные супы</h1>
+                        <p>Согревающие блюда для всей семьи</p>
+                    </div>
+                </div> -->
+            
+            </div>
+
+            <!-- Кнопки навигации -->
+            <div class="swiper-button-next"></div>
+            <div class="swiper-button-prev"></div>
+
+            <!-- Пагинация (точки) -->
+            <div class="swiper-pagination"></div>
+        </div>
+    </section>
+
+
+    <!-- ========== НАВИГАЦИЯ ПО БЛЮДАМ ========== -->
+    <nav class="menu-nav">
+        <div class="container">
+            <a href="#soups">Супы</a>
+            <a href="#hot">Горячие блюда</a>
+            <a href="#salads">Салаты</a>
+            <a href="#hotappetizers">Горячие закуски</a>
+            <a href="#shaurma">Шаурма</a>
+            <a href="#pizza">Пицца</a>
+            <a href="#burger">Бургеры</a>
+            <a href="#vok">Вок</a>
+            <a href="#sauces">Соусы</a>
+        </div>
+    </nav>
+
+    <!-- ========== меню ========== -->
+    <div class="container" style=" padding: 20px 20px 0;">
+
+        <!-- СУПЫ -->
+        <section class="menu-section" id="soups">
+            <h2>Супы</h2>
+            <div class="menu-grid">
+                <div class="menu-item">
+                    <div class="menu-item-image">
+                        <img src="{% static 'bookings/images/shurpa.png' %}" alt="Мастава" onerror="this.style.display='none'; this.parentElement.innerHTML='📷 Фото скоро'">
+                    </div>
+                    <div class="menu-item-body">
+                        <div class="menu-item-name">Мастава</div>
+                        <div class="menu-item-desc">Лёгкий рисовый суп на говяжьем бульоне с овощами и болгарским перцем</div>
+                        <div class="menu-item-weight">500 гр.</div>
+                        <div class="menu-item-price">300 ₽ <span>/ порция</span></div>
+                        <button class="btn-add-to-cart" data-id="1">🛒 В корзину</button>
+                    </div>
+                </div>
+
+                <div class="menu-item">
+                    <div class="menu-item-image">
+                        <img src="{% static 'bookings/images/Borsh.jpg' %}" alt="Борщ" onerror="this.style.display='none'; this.parentElement.innerHTML='📷 Фото скоро'">
+                    </div>
+                    <div class="menu-item-body">
+                        <div class="menu-item-name">Борщ</div>
+                        <div class="menu-item-desc">Классический борщ на говяжьем бульоне со свёклой, картофелем и морковью. С уксусом для яркого вкуса</div>
+                        <div class="menu-item-weight">500 гр.</div>
+                        <div class="menu-item-price">300 ₽ <span>/ порция</span></div>
+                        <button class="btn-add-to-cart" data-id="2">🛒 В корзину</button>
+                    </div>
+                </div>
+                
+                <div class="menu-item">
+                    <div class="menu-item-image">
+                        <img src="{% static 'bookings/images/Shurpa.jpg' %}" alt="Шурпа" onerror="this.style.display='none'; this.parentElement.innerHTML='📷 Фото скоро'">
+                    </div>
+                    <div class="menu-item-body">
+                        <div class="menu-item-name">Шурпа с говядиной</div>
+                        <div class="menu-item-desc">Наваристый бульон с говядиной, картофелем, морковью и болгарским перцем. Подаётся с зеленью и зирой</div>
+                        <div class="menu-item-weight">500 гр.</div>
+                        <div class="menu-item-price">350 ₽ <span>/ порция</span></div>
+                        <button class="btn-add-to-cart" data-id="4">🛒 В корзину</button>
+                    </div>
+                </div>
+
+                <div class="menu-item">
+                    <div class="menu-item-image">
+                        <img src="{% static 'bookings/images/Lagman.jpg' %}" alt="Лагман" onerror="this.style.display='none'; this.parentElement.innerHTML='📷 Фото скоро'">
+                    </div>
+                    <div class="menu-item-body">
+                        <div class="menu-item-name">Лагман</div>
+                        <div class="menu-item-desc">500гр.</div>
+                        <div class="menu-item-weight">500 гр.</div>
+                        <div class="menu-item-price">350 ₽ <span>/ порция</span></div>
+                        <button class="btn-add-to-cart" data-id="5">🛒 В корзину</button>
+                    </div>
+                </div>
+            
+                <div class="menu-item">
+                    <div class="menu-item-image">
+                        <img src="{% static 'bookings/images/TomYam.jpg' %}" alt="Том-ям с креветками" onerror="this.style.display='none'; this.parentElement.innerHTML='📷 Фото скоро'">
+                    </div>
+                    <div class="menu-item-body">
+                        <div class="menu-item-name">Том-ям с креветками</div>
+                        <div class="menu-item-desc">Острый тайский суп на кокосовом бульоне с креветками, шампиньонами, рисом и долькой лимона</div>
+                        <div class="menu-item-weight">500 гр.</div>
+                        <div class="menu-item-price">500 ₽ <span>/ порция</span></div>
+                        <button class="btn-add-to-cart" data-id="6">🛒 В корзину</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ГОРЯЧИЕ БЛЮДА -->
+        <section class="menu-section" id="hot">
+            <h2>Горячие блюда</h2>
+            <div class="menu-grid">
+                <div class="menu-item">
+                    <div class="menu-item-image">
+                        <img src="{% static 'bookings/images/KazKeb.jpg' %}" alt="Казан-кебаб говядина" onerror="this.style.display='none'; this.parentElement.innerHTML='📷 Фото скоро'">
+                    </div>
+                    <div class="menu-item-body">
+                        <div class="menu-item-name">Казан-кебаб говядина</div>
+                        <div class="menu-item-desc">Говядина, томлёная в казане с картофелем, луком и помидорами. С маринованным огурцом и зеленью</div>
+                        <div class="menu-item-weight">450 гр.</div>
+                        <div class="menu-item-price">500 ₽ <span>/ порция</span></div>
+                        <button class="btn-add-to-cart" data-id="7">🛒 В корзину</button>
+                    </div>
+                </div>
+                
+                <div class="menu-item">
+                    <div class="menu-item-image">
+                        <img src="{% static 'bookings/images/Manty.jpg' %}" alt="Манты" onerror="this.style.display='none'; this.parentElement.innerHTML='📷 Фото скоро'">
+                    </div>
+                    <div class="menu-item-body">
+                        <div class="menu-item-name">Манты</div>
+                        <div class="menu-item-desc">Сочные манты из тонкого теста с рубленой говядиной и луком. Со сметаной</div>
+                        <div class="menu-item-weight">5 шт.</div>
+                        <div class="menu-item-price">350 ₽ <span>/ шт.</span></div>
+                        <button class="btn-add-to-cart" data-id="8">🛒 В корзину</button>
+                    </div>
+                </div>
+
+                <div class="menu-item">
+                    <div class="menu-item-image">
+                        <img src="{% static 'bookings/images/Plov.jpg' %}" alt="Плов" onerror="this.style.display='none'; this.parentElement.innerHTML='📷 Фото скоро'">
+                    </div>
+                    <div class="menu-item-body">
+                        <div class="menu-item-name">Плов</div>
+                        <div class="menu-item-desc">Рассыпчатый плов с говядиной, морковью и зирой. Подаётся с отварным яйцом</div>
+                        <div class="menu-item-weight">400 гр.</div>
+                        <div class="menu-item-price">400 ₽ <span>/ порция</span></div>
+                        <button class="btn-add-to-cart" data-id="9">🛒 В корзину</button>
+                    </div>
+                </div>
+
+            </div>
+
+        <!-- САЛАТЫ -->
+        <section class="menu-section" id="salads">
+            <h2>Салаты</h2>
+            <div class="menu-grid">
+                <!-- Ачучук -->
+                <div class="menu-item">
+                    <div class="menu-item-image">
+                        <img src="{% static 'bookings/images/Achuchuk.jpg' %}" alt="Ачучук" onerror="this.style.display='none'; this.parentElement.innerHTML='📷 Фото скоро'">
+                    </div>
+                    <div class="menu-item-body">
+                        <div class="menu-item-name">Ачучук</div>
+                        <div class="menu-item-desc">Свежие помидоры, лук и кинза с оливковым маслом — просто и сочно</div>
+                        <div class="menu-item-weight">300 гр.</div>
+                        <div class="menu-item-price">280 ₽ <span>/ порция</span></div>
+                        <button class="btn-add-to-cart" data-id="10">🛒 В корзину</button>
+                    </div>
+                </div>
+
+                <!-- Помидор с курутом и зеленью -->
+                <div class="menu-item">
+                    <div class="menu-item-image">
+                        <img src="{% static 'bookings/images/PomKur.jpg' %}" alt="Помидор с курутом и зеленью" onerror="this.style.display='none'; this.parentElement.innerHTML='📷 Фото скоро'">
+                    </div>
+                    <div class="menu-item-body">
+                        <div class="menu-item-name">Помидор с курутом и зеленью</div>
+                        <div class="menu-item-desc">Спелые помидоры, кинза, оливковое масло и солёный курут</div>
+                        <div class="menu-item-weight">200 гр.</div>
+                        <div class="menu-item-price">300 ₽ <span>/ порция</span></div>
+                        <button class="btn-add-to-cart" data-id="11">🛒 В корзину</button>
+                    </div>
+                </div>
+               
+                <!-- Цезарь с курицей -->
+                <div class="menu-item">
+                    <div class="menu-item-image">
+                        <img src="{% static 'bookings/images/CezKur.jpg' %}" alt="Цезарь с курицей" onerror="this.style.display='none'; this.parentElement.innerHTML='📷 Фото скоро'">
+                    </div>
+                    <div class="menu-item-body">
+                        <div class="menu-item-name">Цезарь с курицей</div>
+                        <div class="menu-item-desc">Куриное филе, салат айсберг, пармезан, помидоры черри, сухарики и соус цезарь</div>
+                        <div class="menu-item-weight">250 гр.</div>
+                        <div class="menu-item-price">400 ₽ <span>/ порция</span></div>
+                        <button class="btn-add-to-cart" data-id="12">🛒 В корзину</button>
+                    </div>
+                </div>
+
+                <!-- Цезарь с креветками -->
+                <div class="menu-item">
+                    <div class="menu-item-image">
+                        <img src="{% static 'bookings/images/CezKrev.jpg' %}" alt="Цезарь с креветками" onerror="this.style.display='none'; this.parentElement.innerHTML='📷 Фото скоро'">
+                    </div>
+                    <div class="menu-item-body">
+                        <div class="menu-item-name">Цезарь с креветками</div>
+                        <div class="menu-item-desc">Креветки, салат айсберг, пармезан, помидоры черри, сухарики и соус цезарь</div>
+                        <div class="menu-item-weight">250 гр.</div>
+                        <div class="menu-item-price">450 ₽ <span>/ порция</span></div>
+                        <button class="btn-add-to-cart" data-id="13">🛒 В корзину</button>
+                    </div>
+                </div>
+
+                <!-- Греческий -->
+                <div class="menu-item">
+                    <div class="menu-item-image">
+                        <img src="{% static 'bookings/images/Grech.jpg' %}" alt="Греческий" onerror="this.style.display='none'; this.parentElement.innerHTML='📷 Фото скоро'">
+                    </div>
+                    <div class="menu-item-body">
+                        <div class="menu-item-name">Греческий</div>
+                        <div class="menu-item-desc">Салат айсберг, огурцы, болгарский перец, помидоры черри, маслины, оливки, красный лук и сыр фетакса с оливковым маслом</div>
+                        <div class="menu-item-weight">300 гр.</div>
+                        <div class="menu-item-price">330 ₽ <span>/ порция</span></div>
+                        <button class="btn-add-to-cart" data-id="14">🛒 В корзину</button>
+                    </div>
+                </div>
+               
+        </section>
+
+        <!-- ГОРЯЧИЕ ЗАКУСКИ -->
+        <section class="menu-section" id="hotappetizers">
+            <h2>Горячие закуски</h2>
+            <div class="menu-grid">
+
+                <div class="menu-item">
+                    <div class="menu-item-image">
+                        <img src="{% static 'bookings/images/KartFri.jpg' %}" alt="Картошка фри" onerror="this.style.display='none'; this.parentElement.innerHTML='📷 Фото скоро'">
+                    </div>
+                    <div class="menu-item-body">
+                        <div class="menu-item-name">Картошка фри</div>
+                        <div class="menu-item-desc">100 гр</div>
+                        <div class="menu-item-weight">100 гр.</div>
+                        <div class="menu-item-price">150 ₽ <span>/ порция</span></div>
+                        <button class="btn-add-to-cart" data-id="15">🛒 В корзину</button>
+                    </div>
+                </div>
+
+                <div class="menu-item">
+                    <div class="menu-item-image">
+                        <img src="{% static 'bookings/images/KartDol.jpg' %}" alt="Картофель по-деревенски" onerror="this.style.display='none'; this.parentElement.innerHTML='📷 Фото скоро'">
+                    </div>
+                    <div class="menu-item-body">
+                        <div class="menu-item-name">Картофель по-деревенски</div>
+                        <div class="menu-item-desc">100 гр</div>
+                        <div class="menu-item-weight">100 гр.</div>
+                        <div class="menu-item-price">150 ₽ <span>/ порция</span></div>
+                        <button class="btn-add-to-cart" data-id="16">🛒 В корзину</button>
+                    </div>
+                </div>
+
+                <div class="menu-item">
+                    <div class="menu-item-image">
+                        <img src="{% static 'bookings/images/SyrPal.jpg' %}" alt="Сырные палочки" onerror="this.style.display='none'; this.parentElement.innerHTML='📷 Фото скоро'">
+                    </div>
+                    <div class="menu-item-body">
+                        <div class="menu-item-name">Сырные палочки</div>
+                        <div class="menu-item-desc">6 шт</div>
+                        <div class="menu-item-weight">6 шт.</div>
+                        <div class="menu-item-price">250 ₽ <span>/ порция</span></div>
+                        <button class="btn-add-to-cart" data-id="17">🛒 В корзину</button>
+                    </div>
+                </div>
+
+                <div class="menu-item">
+                    <div class="menu-item-image">
+                        <img src="{% static 'bookings/images/SyrShar.jpg' %}" alt="Сырные шарики" onerror="this.style.display='none'; this.parentElement.innerHTML='📷 Фото скоро'">
+                    </div>
+                    <div class="menu-item-body">
+                        <div class="menu-item-name">Сырные шарики</div>
+                        <div class="menu-item-desc">6 шт</div>
+                        <div class="menu-item-weight">6 шт.</div>
+                        <div class="menu-item-price">250 ₽ <span>/ порция</span></div>
+                        <button class="btn-add-to-cart" data-id="18">🛒 В корзину</button>
+                    </div>
+                </div>
+
+                <div class="menu-item">
+                    <div class="menu-item-image">
+                        <img src="{% static 'bookings/images/Naggets.jpg' %}" alt="Наггетсы" onerror="this.style.display='none'; this.parentElement.innerHTML='📷 Фото скоро'">
+                    </div>
+                    <div class="menu-item-body">
+                        <div class="menu-item-name">Наггетсы</div>
+                        <div class="menu-item-desc">6 шт</div>
+                        <div class="menu-item-weight">6 шт.</div>
+                        <div class="menu-item-price">150 ₽ <span>/ порция</span></div>
+                        <button class="btn-add-to-cart" data-id="19">🛒 В корзину</button>
+                    </div>
+                </div>
+
+                <div class="menu-item">
+                    <div class="menu-item-image">
+                        <img src="{% static 'bookings/images/LukKol.jpg' %}" alt="Луковые кольца" onerror="this.style.display='none'; this.parentElement.innerHTML='📷 Фото скоро'">
+                    </div>
+                    <div class="menu-item-body">
+                        <div class="menu-item-name">Луковые кольца</div>
+                        <div class="menu-item-desc">8 шт</div>
+                        <div class="menu-item-weight">8 шт.</div>
+                        <div class="menu-item-price">200 ₽ <span>/ порция</span></div>
+                        <button class="btn-add-to-cart" data-id="20">🛒 В корзину</button>
+                    </div>
+                </div>
+                
+            </div>
+        </section>
+
+        <!-- ШАУРМА -->
+        <section class="menu-section" id="shaurma">
+            <h2>Шаурма</h2>
+            <div class="menu-grid">
+
+                <div class="menu-item">
+                    <div class="menu-item-image">
+                        <img src="{% static 'bookings/images/Sha250.jpg' %}" alt="Шаурма с курицей" onerror="this.style.display='none'; this.parentElement.innerHTML='📷 Фото скоро'">
+                    </div>
+                    <div class="menu-item-body">
+                        <div class="menu-item-name">Шаурма с курицей</div>
+                        <div class="menu-item-desc">Лаваш с курицей, капустой, огурцами, помидорами и двумя соусами — красным и белым</div>
+                        <div class="menu-item-weight">250 гр.</div>
+                        <div class="menu-item-price">250 ₽ <span>/ порция</span></div>
+                        <button class="btn-add-to-cart" data-id="21">🛒 В корзину</button>
+                    </div>
+                </div>
+
+                <div class="menu-item">
+                    <div class="menu-item-image">
+                        <img src="{% static 'bookings/images/Sha300.jpg' %}" alt="Шаурма с курицей" onerror="this.style.display='none'; this.parentElement.innerHTML='📷 Фото скоро'">
+                    </div>
+                    <div class="menu-item-body">
+                        <div class="menu-item-name">Шаурма с курицей</div>
+                        <div class="menu-item-desc">Лаваш с курицей, капустой, огурцами, помидорами и двумя соусами — красным и белым</div>
+                        <div class="menu-item-weight">300 гр.</div>
+                        <div class="menu-item-price">300 ₽ <span>/ порция</span></div>
+                        <button class="btn-add-to-cart" data-id="22">🛒 В корзину</button>
+                    </div>
+                </div>
+
+                <div class="menu-item">
+                    <div class="menu-item-image">
+                        <img src="{% static 'bookings/images/ShaSyr.jpg' %}" alt="Шаурма сырная" onerror="this.style.display='none'; this.parentElement.innerHTML='📷 Фото скоро'">
+                    </div>
+                    <div class="menu-item-body">
+                        <div class="menu-item-name">Шаурма сырная</div>
+                        <div class="menu-item-desc">Сырный лаваш с курицей, капустой, огурцами, помидорами и соус</div>
+                        <div class="menu-item-weight">300 гр.</div>
+                        <div class="menu-item-price">320 ₽ <span>/ порция</span></div>
+                        <button class="btn-add-to-cart" data-id="23">🛒 В корзину</button>
+                    </div>
+                </div>
+
+                <div class="menu-item">
+                    <div class="menu-item-image">
+                        <img src="{% static 'bookings/images/ShaCez.jpg' %}" alt="Шаурма цезарь с курицей" onerror="this.style.display='none'; this.parentElement.innerHTML='📷 Фото скоро'">
+                    </div>
+                    <div class="menu-item-body">
+                        <div class="menu-item-name">Шаурма цезарь с курицей</div>
+                        <div class="menu-item-desc">Лаваш с курицей, листьями салата, помидором, пармезаном и соусом цезарь</div>
+                        <div class="menu-item-weight">300 гр.</div>
+                        <div class="menu-item-price">400 ₽ <span>/ порция</span></div>
+                        <button class="btn-add-to-cart" data-id="24">🛒 В корзину</button>
+                    </div>
+                </div>
+                
+            </div>
+        </section>
+
+        <!-- ПИЦЦА -->
+        <section class="menu-section" id="pizza">
+            <h2>Пицца</h2>
+            <div class="menu-grid">
+
+                <div class="menu-item">
+                    <div class="menu-item-image">
+                        <img src="{% static 'bookings/images/sauce.jpg' %}" alt="Цезарь с курицей 32см" onerror="this.style.display='none'; this.parentElement.innerHTML='📷 Фото скоро'">
+                    </div>
+                    <div class="menu-item-body">
+                        <div class="menu-item-name">Цезарь с курицей 32см</div>
+                        <div class="menu-item-desc">Томатный соус, специи, чеснок</div>
+                        <div class="menu-item-weight">250 гр.</div>
+                        <div class="menu-item-price">800 ₽ <span>/ порция</span></div>
+                        <button class="btn-add-to-cart" data-id="25">🛒 В корзину</button>
+                    </div>
+                </div>
+
+                <div class="menu-item">
+                    <div class="menu-item-image">
+                        <img src="{% static 'bookings/images/sauce.jpg' %}" alt="Пепперони" onerror="this.style.display='none'; this.parentElement.innerHTML='📷 Фото скоро'">
+                    </div>
+                    <div class="menu-item-body">
+                        <div class="menu-item-name">Пепперони</div>
+                        <div class="menu-item-desc">Острая аджика, чеснок, специи</div>
+                        <div class="menu-item-weight">250 гр.</div>
+                        <div class="menu-item-price">780 ₽ <span>/ порция</span></div>
+                        <button class="btn-add-to-cart" data-id="26">🛒 В корзину</button>
+                    </div>
+                </div>
+
+                <div class="menu-item">
+                    <div class="menu-item-image">
+                        <img src="{% static 'bookings/images/sauce.jpg' %}" alt="Маргарита" onerror="this.style.display='none'; this.parentElement.innerHTML='📷 Фото скоро'">
+                    </div>
+                    <div class="menu-item-body">
+                        <div class="menu-item-name">Маргарита</div>
+                        <div class="menu-item-desc">Сметана, чеснок, зелень</div>
+                        <div class="menu-item-weight">250 гр.</div>
+                        <div class="menu-item-price">600 ₽ <span>/ порция</span></div>
+                        <button class="btn-add-to-cart" data-id="27">🛒 В корзину</button>
+                    </div>
+                </div>
+
+                <div class="menu-item">
+                    <div class="menu-item-image">
+                        <img src="{% static 'bookings/images/sauce.jpg' %}" alt="Фирменная" onerror="this.style.display='none'; this.parentElement.innerHTML='📷 Фото скоро'">
+                    </div>
+                    <div class="menu-item-body">
+                        <div class="menu-item-name">Фирменная</div>
+                        <div class="menu-item-desc">Майонез, корнишоны, каперсы, зелень</div>
+                        <div class="menu-item-weight">250 гр.</div>
+                        <div class="menu-item-price">800 ₽ <span>/ порция</span></div>
+                        <button class="btn-add-to-cart" data-id="28">🛒 В корзину</button>
+                    </div>
+                </div>
+                
+            </div>
+        </section>
+
+        <!-- БУРГЕРЫ -->
+        <section class="menu-section" id="burger">
+            <h2>Бургеры</h2>
+            <div class="menu-grid">
+
+                <div class="menu-item">
+                    <div class="menu-item-image">
+                        <img src="{% static 'bookings/images/sauce.jpg' %}" alt="Гамбургер" onerror="this.style.display='none'; this.parentElement.innerHTML='📷 Фото скоро'">
+                    </div>
+                    <div class="menu-item-body">
+                        <div class="menu-item-name">Гамбургер</div>
+                        <div class="menu-item-desc">Томатный соус, специи, чеснок</div>
+                        <div class="menu-item-weight">250 гр.</div>
+                        <div class="menu-item-price">300 ₽ <span>/ порция</span></div>
+                        <button class="btn-add-to-cart" data-id="29">🛒 В корзину</button>
+                    </div>
+                </div>
+
+                <div class="menu-item">
+                    <div class="menu-item-image">
+                        <img src="{% static 'bookings/images/sauce.jpg' %}" alt="Чизбургер" onerror="this.style.display='none'; this.parentElement.innerHTML='📷 Фото скоро'">
+                    </div>
+                    <div class="menu-item-body">
+                        <div class="menu-item-name">Чизбургер</div>
+                        <div class="menu-item-desc">Острая аджика, чеснок, специи</div>
+                        <div class="menu-item-weight">250 гр.</div>
+                        <div class="menu-item-price">350 ₽ <span>/ порция</span></div>
+                        <button class="btn-add-to-cart" data-id="30">🛒 В корзину</button>
+                    </div>
+                </div>
+
+                <div class="menu-item">
+                    <div class="menu-item-image">
+                        <img src="{% static 'bookings/images/BrendBur.jpg' %}" alt="Шефбургер" onerror="this.style.display='none'; this.parentElement.innerHTML='📷 Фото скоро'">
+                    </div>
+                    <div class="menu-item-body">
+                        <div class="menu-item-name">Шефбургер</div>
+                        <div class="menu-item-desc">Сметана, чеснок, зелень</div>
+                        <div class="menu-item-weight">250 гр.</div>
+                        <div class="menu-item-price">400 ₽ <span>/ порция</span></div>
+                        <button class="btn-add-to-cart" data-id="31">🛒 В корзину</button>
+                    </div>
+                </div>
+                
+            </div>
+        </section>
+
+        <!-- ВОК -->
+        <section class="menu-section" id="vok">
+            <h2>Вок</h2>
+            <div class="menu-grid">
+
+                <div class="menu-item">
+                    <div class="menu-item-image">
+                        <img src="{% static 'bookings/images/UdonKur.jpg' %}" alt="Удон с курицей" onerror="this.style.display='none'; this.parentElement.innerHTML='📷 Фото скоро'">
+                    </div>
+                    <div class="menu-item-body">
+                        <div class="menu-item-name">Удон с курицей</div>
+                        <div class="menu-item-desc">300 гр</div>
+                        <div class="menu-item-weight">250 гр.</div>
+                        <div class="menu-item-price">450 ₽ <span>/ порция</span></div>
+                        <button class="btn-add-to-cart" data-id="32">🛒 В корзину</button>
+                    </div>
+                </div>
+
+                <div class="menu-item">
+                    <div class="menu-item-image">
+                        <img src="{% static 'bookings/images/UdonKrev.jpg' %}" alt="Удон с креветками" onerror="this.style.display='none'; this.parentElement.innerHTML='📷 Фото скоро'">
+                    </div>
+                    <div class="menu-item-body">
+                        <div class="menu-item-name">Удон с креветками</div>
+                        <div class="menu-item-desc">300 гр</div>
+                        <div class="menu-item-weight">250 гр.</div>
+                        <div class="menu-item-price">500 ₽ <span>/ порция</span></div>
+                        <button class="btn-add-to-cart" data-id="33">🛒 В корзину</button>
+                    </div>
+                </div>
+
+                <div class="menu-item">
+                    <div class="menu-item-image">
+                        <img src="{% static 'bookings/images/RisKur.jpg' %}" alt="Рис с курицей" loading="lazy" onerror="this.style.display='none'; this.parentElement.innerHTML='📷 Фото скоро'">
+                    </div>
+                    <div class="menu-item-body">
+                        <div class="menu-item-name">Рис с курицей</div>
+                        <div class="menu-item-desc">300 гр</div>
+                        <div class="menu-item-weight">250 гр.</div>
+                        <div class="menu-item-price">450 ₽ <span>/ порция</span></div>
+                        <button class="btn-add-to-cart" data-id="34">🛒 В корзину</button>
+                    </div>
+                </div>
+
+                <div class="menu-item">
+                    <div class="menu-item-image">
+                        <img src="{% static 'bookings/images/RisKrev.jpg' %}" alt="Рис с креветками" loading="lazy" onerror="this.style.display='none'; this.parentElement.innerHTML='📷 Фото скоро'">
+                    </div>
+                    <div class="menu-item-body">
+                        <div class="menu-item-name">Рис с креветками</div>
+                        <div class="menu-item-desc">300 гр</div>
+                        <div class="menu-item-weight">250 гр.</div>
+                        <div class="menu-item-price">500 ₽ <span>/ порция</span></div>
+                        <button class="btn-add-to-cart" data-id="35">🛒 В корзину</button>
+                    </div>
+                </div>
+                
+            </div>
+        </section>
+
+         <!-- СОУСЫ -->
+        <section class="menu-section" id="sauces">
+            <h2>Соусы</h2>
+            <div class="menu-grid">
+                
+                <div class="menu-item">
+                    <div class="menu-item-image">
+                        <img src="{% static 'bookings/images/sauce.jpg' %}" alt="Терияки" loading="lazy" onerror="this.style.display='none'; this.parentElement.innerHTML='📷 Фото скоро'">
+                    </div>
+                    <div class="menu-item-body">
+                        <div class="menu-item-name">Терияки</div>
+                        <div class="menu-item-desc">Острая аджика, чеснок, специи</div>
+                        <div class="menu-item-weight">50 гр.</div>
+                        <div class="menu-item-price">50 ₽ <span>/ порция</span></div>
+                        <button class="btn-add-to-cart" data-id="36">🛒 В корзину</button>
+                    </div>
+                </div>
+
+                <div class="menu-item">
+                    <div class="menu-item-image">
+                        <img src="{% static 'bookings/images/sauce.jpg' %}" alt="Чесночный" loading="lazy" onerror="this.style.display='none'; this.parentElement.innerHTML='📷 Фото скоро'">
+                    </div>
+                    <div class="menu-item-body">
+                        <div class="menu-item-name">Чесночный</div>
+                        <div class="menu-item-desc">Сметана, чеснок, зелень</div>
+                        <div class="menu-item-weight">50 гр.</div>
+                        <div class="menu-item-price">50 ₽ <span>/ порция</span></div>
+                        <button class="btn-add-to-cart" data-id="37">🛒 В корзину</button>
+                    </div>
+                </div>
+
+                <div class="menu-item">
+                    <div class="menu-item-image">
+                        <img src="{% static 'bookings/images/sauce.jpg' %}" alt="Горчичный" loading="lazy" onerror="this.style.display='none'; this.parentElement.innerHTML='📷 Фото скоро'">
+                    </div>
+                    <div class="menu-item-body">
+                        <div class="menu-item-name">Горчичный</div>
+                        <div class="menu-item-desc">Майонез, корнишоны, каперсы, зелень</div>
+                        <div class="menu-item-weight">50 гр.</div>
+                        <div class="menu-item-price">50 ₽ <span>/ порция</span></div>
+                        <button class="btn-add-to-cart" data-id="38">🛒 В корзину</button>
+                    </div>
+                </div>
+                <div class="menu-item">
+                    <div class="menu-item-image">
+                        <img src="{% static 'bookings/images/sauce.jpg' %}" alt="Сырный" loading="lazy" onerror="this.style.display='none'; this.parentElement.innerHTML='📷 Фото скоро'">
+                    </div>
+                    <div class="menu-item-body">
+                        <div class="menu-item-name">Сырный</div>
+                        <div class="menu-item-desc">Сливочный сыр, сливки, специи</div>
+                        <div class="menu-item-weight">50 гр.</div>
+                        <div class="menu-item-price">50 ₽ <span>/ порция</span></div>
+                        <button class="btn-add-to-cart" data-id="39">🛒 В корзину</button>
+                    </div>
+                </div>
+                <div class="menu-item">
+                    <div class="menu-item-image">
+                        <img src="{% static 'bookings/images/sauce.jpg' %}" alt="Кетчуп" loading="lazy" onerror="this.style.display='none'; this.parentElement.innerHTML='📷 Фото скоро'">
+                    </div>
+                    <div class="menu-item-body">
+                        <div class="menu-item-name">Кетчуп</div>
+                        <div class="menu-item-desc">Томатный кетчуп</div>
+                        <div class="menu-item-weight">50 гр.</div>
+                        <div class="menu-item-price">50 ₽ <span>/ порция</span></div>
+                        <button class="btn-add-to-cart" data-id="40">🛒 В корзину</button>
+                    </div>
+                </div>
+                
+                <div class="menu-item">
+                    <div class="menu-item-image">
+                        <img src="{% static 'bookings/images/sauce.jpg' %}" alt="Томатный" loading="lazy" onerror="this.style.display='none'; this.parentElement.innerHTML='📷 Фото скоро'">
+                    </div>
+                    <div class="menu-item-body">
+                        <div class="menu-item-name">Томатный</div>
+                        <div class="menu-item-desc">Мёд, горчица, пряности</div>
+                        <div class="menu-item-weight">50 гр.</div>
+                        <div class="menu-item-price">50 ₽ <span>/ порция</span></div>
+                        <button class="btn-add-to-cart" data-id="41">🛒 В корзину</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- ========== ПРЕДУПРЕЖДЕНИЕ О ФОТО ========== -->
+    <div class="disclaimer">
+        <p>ℹ️ Внешний вид блюд может отличаться от изображений на сайте. Точный состав и вес уточняйте у оператора.</p>
+    </div>
+
+    <!-- ========== ПОДВАЛ ========== -->
+    <footer class="footer">
+        <div class="container">
+            <div>
+                <h3> Кафе «Вкус»</h3>
+                <p>Атмосфера востока и вкусная еда для всей семьи</p>
+                <p><a href="/privacy/" style="color:#d4a373;">Политика обработки ПДн</a></p>
+            </div>
+            <div>
+                <h3> Адрес</h3>
+                <p>Рождественская ул., 10, стр. 3, п. г. т. Сабурово</p>
+                
+            </div>
+            <div>
+                <h3> Контакты</h3>
+                <p> +7 (966) 983-90-90</p>
+                <p> chaikhana@mail.ru</p>
+                <p> Ежедневно: 8:00 - 22:00</p>
+            </div>
+        </div>
+    </footer>
+
+    
+    <!-- ========== TOAST УВЕДОМЛЕНИЕ ========== -->
+        <div id="toastNotification" class="toast">
+           <div class="toast-icon">✅</div>
+            <div class="toast-content">
+                <div class="toast-title">Успешно!</div>
+                <div class="toast-message" id="toastMessage">Товар добавлен в корзину!</div>
+            </div>
+            <button class="toast-close" id="toastClose">&times;</button>
+        </div>
+
+    <script>
+        
+
+
+        // ============================================
+        //  TOAST УВЕДОМЛЕНИЯ
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toastNotification');
+            const toastMessage = document.getElementById('toastMessage');
+            const toastIcon = toast.querySelector('.toast-icon');
+            const toastTitle = toast.querySelector('.toast-title');
+    
+            // Убираем старые классы
+            toast.classList.remove('error', 'info', 'hiding');
+    
+           // Устанавливаем тип
+            if (type === 'success') {
+                toast.style.background = '#1e7e34';
+                toast.style.borderLeftColor = '#28a745';
+                toastIcon.textContent = '✅';
+                toastTitle.textContent = 'Успешно!';
+            } else if (type === 'error') {
+             toast.style.background = '#a50e0e';
+            toast.style.borderLeftColor = '#dc3545';
+            toastIcon.textContent = '❌';
+            toastTitle.textContent = 'Ошибка!';
+            } else if (type === 'info') {
+            toast.style.background = '#0c5460';
+            toast.style.borderLeftColor = '#17a2b8';
+            toastIcon.textContent = 'ℹ️';
+            toastTitle.textContent = 'Информация';
+            }
+    
+        toastMessage.textContent = message;
+        toast.classList.add('show');
+    
+            // Автоматическое скрытие через 5 секунд
+        clearTimeout(window.toastTimeout);
+        window.toastTimeout = setTimeout(() => {
+            hideToast();
+        }, 5000);
+        }
+
+        function hideToast() {
+        const toast = document.getElementById('toastNotification');
+        toast.classList.add('hiding');
+        setTimeout(() => {
+            toast.classList.remove('show', 'hiding');
+        }, 400);
+        }
+
+        // Закрытие по кнопке
+        document.getElementById('toastClose').addEventListener('click', hideToast);
+
+        // Закрытие по клику на тост (опционально)
+        document.getElementById('toastNotification').addEventListener('click', function(e) {
+            if (e.target === this) {
+                hideToast();
+            }
+        });
+
+        // ============================================
+        //  КОРЗИНА (универсальная)
+        // ============================================
+
+        // Получить корзину по ключу
+        function getCart(key = 'cart_delivery') {
+            try {
+                const cart = localStorage.getItem(key);
+                return cart ? JSON.parse(cart) : [];
+            } catch (e) {
+                console.error('Ошибка чтения корзины:', e);
+                return [];
+            }
+        }
+
+        // Сохранить корзину по ключу
+        function saveCart(cart, key = 'cart_delivery') {
+            localStorage.setItem(key, JSON.stringify(cart));
+            updateCartBadge();
+            console.log(`💾 Сохранено в localStorage: ${key}`, cart);
+        }
+
+        // Очистить корзину по ключу
+       function clearCart(key = 'cart_delivery') {
+            localStorage.removeItem(key);
+            console.log(`🗑️ Корзина ${key} очищена`);
+            updateCartBadge();
+        }
+        
+        // Обновить значок корзины (суммарно)
+        function updateCartBadge() {
+            const deliveryCart = getCart('cart_delivery');
+            const totalCount = deliveryCart.reduce((sum, item) => sum + (item.quantity || 0), 0);
+            const badge = document.getElementById('cartCount');
+            if (badge) {
+                if (totalCount > 0) {
+                    badge.textContent = totalCount;
+                    badge.style.display = 'block';
+                } else {
+                    badge.style.display = 'none';
+                }
+            }
+        }
+
+        // Добавить товар в корзину (по умолчанию в доставку)
+       function addToCart(productId, productName, productPrice, buttonElement, key = 'cart_delivery') {
+            const id = String(productId);
+            const name = String(productName || 'Блюдо');
+            const price = Number(productPrice) || 0;
+            
+            let cart = getCart(key);
+            const existing = cart.find(item => item.id === id);
+            
+            if (existing) {
+                existing.quantity = (existing.quantity || 0) + 1;
+                existing.name = name;
+                existing.price = price;
+            } else {
+                cart.push({
+                    id: id,
+                    name: name,
+                    price: price,
+                    quantity: 1
+                });
+            }
+            
+            // ⭐ ИСПОЛЬЗУЕМ ПЕРЕДАННЫЙ КЛЮЧ, А НЕ ЖЁСТКИЙ 'cart_delivery'
+            localStorage.setItem(key, JSON.stringify(cart));
+            console.log(`💾 Прямое сохранение в ${key}:`, cart);
+            
+            updateCartBadge();
+            
+            // Анимация кнопки
+            if (buttonElement) {
+                const originalText = buttonElement.textContent;
+                buttonElement.textContent = '✅ Добавлено';
+                buttonElement.classList.add('added');
+                setTimeout(() => {
+                    buttonElement.textContent = originalText || '🛒 В корзину';
+                    buttonElement.classList.remove('added');
+                }, 1500);
+            }
+        }
+
+        // ============================================
+        //  ИНИЦИАЛИЗАЦИЯ
+        // ============================================
+
+        document.addEventListener('DOMContentLoaded', function() {
+            updateCartBadge();
+            
+            document.querySelectorAll('.btn-add-to-cart').forEach(btn => {
+                btn.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    
+                    const menuItem = this.closest('.menu-item');
+                    if (!menuItem) {
+                        console.error('❌ Не найден .menu-item');
+                        return;
+                    }
+                    
+                    // ID из data-id кнопки
+                    const id = this.dataset.id;
+                    
+                    // Название из .menu-item-name
+                    const nameElement = menuItem.querySelector('.menu-item-name');
+                    const name = nameElement ? nameElement.textContent.trim() : 'Блюдо';
+                    
+                    // Цена из .menu-item-price (берем только число)
+                    const priceElement = menuItem.querySelector('.menu-item-price');
+                    let price = 0;
+                    if (priceElement) {
+                        const priceText = priceElement.textContent.trim();
+                        const priceMatch = priceText.match(/(\d+)/);
+                        if (priceMatch) {
+                            price = parseInt(priceMatch[0]);
+                        }
+                    }
+                    
+                    console.log('📦 Добавляем:', { id, name, price });
+                    
+                    const cartKey = this.dataset.cartKey || 'cart_delivery';
+                    console.log('📦 Добавляем в корзину:', cartKey, { id, name, price });
+                    
+                    addToCart(id, name, price, this, cartKey);
+                });
+            });
+        });
+
+        // ============================================
+        //  БРОНИРОВАНИЕ С ВЫБОРОМ БЛЮД
+        // ============================================
+
+        // Переменная для временного хранения данных брони
+     
+
+        // Показать шаг с выбором блюд
+        
+
+        // Сохранить данные бронирования
+        
+
+        // Перейти к выбору блюд
+        
+
+        // Вернуться к бронированию
+       
+
+        // Пропустить выбор блюд (только стол)
+        
+
+        // ============================================
+        //  ОБРАБОТЧИКИ ДЛЯ НОВЫХ КНОПОК
+        // ============================================
+
+        // Кнопка "Выбрать блюда к столу"
+        
+
+        
+
+
+        // ============================================
+        //  ОТПРАВКА БРОНИ С БЛЮДАМИ
+        // ============================================
+        
+        
+
+        // ============================================
+        //  SWIPER СЛАЙДЕР
+        // ============================================
+
+        document.addEventListener('DOMContentLoaded', function() {
+            if (typeof Swiper !== 'undefined') {
+                const swiper = new Swiper('.mySwiper', {
+                    loop: true,
+                    autoplay: {
+                        delay: 5000,
+                        disableOnInteraction: false,
+                    },
+                    navigation: {
+                        nextEl: '.swiper-button-next',
+                        prevEl: '.swiper-button-prev',
+                    },
+                    pagination: {
+                        el: '.swiper-pagination',
+                        clickable: true,
+                    },
+                    effect: 'fade',
+                    fadeEffect: {
+                        crossFade: true,
+                    },
+                });
+                console.log('✅ Swiper инициализирован');
+            } else {
+                console.warn('⚠️ Swiper не загружен');
+            }
+        });
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+
+    <!-- ========== COOKIE-БАННЕР ========== -->
+    <div id="cookieBanner" style="position:fixed;bottom:0;left:0;right:0;background:#3e2723;color:#fff;padding:15px 20px;z-index:9999;display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap;box-shadow:0 -4px 20px rgba(0,0,0,0.3);">
+        <span style="font-size:14px;line-height:1.5;max-width:700px;">
+            Мы используем cookie для работы сайта и аналитики. 
+            <a href="/privacy/" style="color:#d4a373;text-decoration:underline;">Политика обработки ПДн</a>
+        </span>
+        <div style="display:flex;gap:10px;flex-shrink:0;">
+            <button onclick="acceptCookies()" style="background:#e67e22;color:#fff;border:none;padding:8px 20px;border-radius:8px;cursor:pointer;font-weight:600;">Принять</button>
+            <button onclick="declineCookies()" style="background:transparent;color:#fff;border:1px solid #fff;padding:8px 20px;border-radius:8px;cursor:pointer;font-weight:600;">Отклонить</button>
+        </div>
+    </div>
+    <script>
+    function acceptCookies() {
+        localStorage.setItem('cookie_consent', 'accepted');
+        document.getElementById('cookieBanner').style.display = 'none';
+        // ⚠️ Здесь можно запустить Яндекс.Метрику, если она есть
+    }
+    function declineCookies() {
+        localStorage.setItem('cookie_consent', 'declined');
+        document.getElementById('cookieBanner').style.display = 'none';
+        // ⚠️ Скрипты аналитики НЕ запускаются
+    }
+    if (localStorage.getItem('cookie_consent')) {
+        document.getElementById('cookieBanner').style.display = 'none';
+    }
+    </script>
+</body>
+</html>
