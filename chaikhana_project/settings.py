@@ -11,15 +11,9 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 load_dotenv()
 
 SECRET_KEY = os.getenv('SECRET_KEY', 'django-insecure-temp-key-for-dev')
-DEBUG = True
+DEBUG = os.getenv('DEBUG', 'False') == 'True'
 
-ALLOWED_HOSTS = [
-    'localhost',
-    '127.0.0.1',
-    '.timeweb.cloud',
-    '.twc1.net',
-    # 'vkus.timeweb.cloud',  # Потом добавим
-]
+ALLOWED_HOSTS = ['*']
 
 SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
 SECURE_HSTS_SECONDS = 0
@@ -67,8 +61,12 @@ WSGI_APPLICATION = 'chaikhana_project.wsgi.application'
 
 DATABASES = {
     'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
+        'ENGINE': 'django.db.backends.postgresql',
+        'NAME': os.getenv('DB_NAME', 'default_db'),
+        'USER': os.getenv('DB_USER', 'gen_user'),
+        'PASSWORD': os.getenv('DB_PASSWORD'),  # пароль из панели Timeweb
+        'HOST': os.getenv('DB_HOST', '871aabbd57c0a15098df27dc.twc1.net'),
+        'PORT': os.getenv('DB_PORT', '5432'),
     }
 }
 
