@@ -599,10 +599,10 @@
                 return;
             }
 
-            const MIN_ORDER = 790;
+            const MIN_ORDER = deliveryMethod === 'pickup' ? 99 : 790;
             const DELIVERY_COST = 150;
             const subtotal = cart.reduce((sum, item) => sum + (item.price || 0) * (item.quantity || 1), 0);
-            const delivery = subtotal >= MIN_ORDER ? DELIVERY_COST : 0;
+            const delivery = deliveryMethod === 'pickup' ? 0 : (subtotal >= MIN_ORDER ? DELIVERY_COST : 0);
             const total = subtotal + delivery;
             const canCheckout = subtotal >= MIN_ORDER;
 
@@ -649,7 +649,7 @@
                         <span class="value">${subtotal} ₽</span>
                     </div>
                     <div class="cart-total-row">
-                        <span class="label">🚚 Доставка</span>
+                        <span class="label">${deliveryMethod === 'pickup' ? '🏃 Самовывоз' : '🚚 Доставка'}</span>
                         <span class="value">${delivery > 0 ? delivery + ' ₽' : 'Бесплатно'}</span>
                     </div>
                     ${subtotal < MIN_ORDER ? `
@@ -701,8 +701,9 @@
             if (cart.length === 0) return;
 
             const subtotal = cart.reduce((sum, item) => sum + (item.price || 0) * (item.quantity || 1), 0);
-            if (subtotal < 790) {
-                alert('Минимальная сумма заказа 790 ₽');
+            const minOrder = deliveryMethod === 'pickup' ? 99 : 790;
+            if (subtotal < minOrder) {
+                alert(`Минимальная сумма заказа ${minOrder} ₽`);
                 return;
             }
 
@@ -743,6 +744,9 @@
                     localStorage.setItem('delivery_method', deliveryMethod);
                     
                     console.log('📦 Способ получения:', deliveryMethod);
+
+                    renderCart();
+                    initDeliveryToggle();
                 });
             });
             

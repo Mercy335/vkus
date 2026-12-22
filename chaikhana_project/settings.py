@@ -60,16 +60,26 @@ TEMPLATES = [
 
 WSGI_APPLICATION = 'chaikhana_project.wsgi.application'
 
-DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.postgresql',
-        'NAME': os.getenv('DB_NAME', 'default_db'),
-        'USER': os.getenv('DB_USER', 'gen_user'),
-        'PASSWORD': os.getenv('DB_PASSWORD'),  # пароль из панели Timeweb
-        'HOST': os.getenv('DB_HOST', '871aabbd57c0a15098df27dc.twc1.net'),
-        'PORT': os.getenv('DB_PORT', '5432'),
+# Если задана переменная USE_SQLITE=True — используем SQLite (локально)
+# Иначе — PostgreSQL (продакшен)
+if os.getenv('USE_SQLITE') == 'True':
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.sqlite3',
+            'NAME': BASE_DIR / 'db.sqlite3',
+        }
     }
-}
+else:
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.postgresql',
+            'NAME': os.getenv('DB_NAME', 'default_db'),
+            'USER': os.getenv('DB_USER', 'gen_user'),
+            'PASSWORD': os.getenv('DB_PASSWORD'),
+            'HOST': os.getenv('DB_HOST', '871aabbd57c0a15098df27dc.twc1.net'),
+            'PORT': os.getenv('DB_PORT', '5432'),
+        }
+    }
 
 AUTH_PASSWORD_VALIDATORS = [
     {'NAME': 'django.contrib.auth.password_validation.UserAttributeSimilarityValidator'},

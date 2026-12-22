@@ -180,26 +180,30 @@
             padding: 12px 0;
             border-bottom: 1px solid #e8d5c4;
             position: sticky;
-            top: 0; /* Прижимаем к верху */
             z-index: 999;
             width: 100%;
         }
 
-        /* Для десктопа — отступ от шапки */
+        /* ПК: категории прилипают под шапкой (высота шапки ~81px) */
         @media (min-width: 769px) {
             .menu-nav {
-                top: 81px; /* Высота шапки на ПК */
+                top: 66px;
             }
         }
 
-        /* Для мобилок — шапка меньше */
+        /* Мобилки: категории прилипают под шапкой (высота шапки на мобилке) */
         @media (max-width: 768px) {
             .menu-nav {
-                top: 0;
+                top: 157px;  /* ⭐ подбери под свою высоту шапки на мобилке */
                 padding: 10px 0;
+            }
+
+            .menu-nav .container {
+                justify-content: flex-start !important;   /* ⭐ на мобилке — слева */
             }
         }
 
+        /* Контейнер навигации */
         .menu-nav .container {
             display: flex;
             justify-content: center;
@@ -208,12 +212,12 @@
             flex-wrap: nowrap;
             overflow-x: auto;
             padding: 0 15px;
-            scrollbar-width: none; /* Firefox */
-            -ms-overflow-style: none; /* IE/Edge */
+            scrollbar-width: none;
+            -ms-overflow-style: none;
         }
 
         .menu-nav .container::-webkit-scrollbar {
-            display: none; /* Chrome/Safari */
+            display: none;
         }
 
         .menu-nav a {
@@ -233,6 +237,11 @@
             background: #8b4513;
             color: white;
         }
+
+
+
+
+
 
         /* ===== ГЕРОЙ СЕКЦИЯ ===== */
         .hero {
@@ -617,12 +626,6 @@
                 font-size: 20px;
             }
 
-            
-
-            .menu-nav a {
-                font-size: 14px;
-                padding: 6px 14px;
-            }
 
             .hero h1 {
                 font-size: 28px;
@@ -793,7 +796,7 @@
 
             <!-- ЦЕНТР: Логотип + название -->
             <div class="header-center">
-                <img src="{% static 'bookings/images/Logo.jpg' %}" alt="Чайхана" class="header-logo">
+                
                 <div class="header-title">
                     Кафе «Вкус»
                     <span>| Вкусно и душевно</span>
@@ -923,7 +926,7 @@
 
                 <div class="menu-item">
                     <div class="menu-item-image">
-                        <img src="{% static 'bookings/images/Lagman.jpg' %}" alt="Лагман" onerror="this.style.display='none'; this.parentElement.innerHTML='📷 Фото скоро'">
+                        <img src="{% static 'bookings/images/Lagman.png' %}" alt="Лагман" onerror="this.style.display='none'; this.parentElement.innerHTML='📷 Фото скоро'">
                     </div>
                     <div class="menu-item-body">
                         <div class="menu-item-name">Лагман</div>

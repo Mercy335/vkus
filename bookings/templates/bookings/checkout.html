@@ -624,7 +624,8 @@
         // ============================================
         //  ПЕРЕМЕННЫЕ
         // ============================================
-        const MIN_ORDER = 790;
+        const MIN_ORDER_DELIVERY = 790;
+        const MIN_ORDER_PICKUP = 99;
         const DELIVERY_COST = 150;
 
         // Читаем способ получения из localStorage
@@ -739,14 +740,17 @@
             }
 
             const subtotal = cart.reduce((sum, item) => sum + (item.price || 0) * (item.quantity || 1), 0);
-            const delivery = subtotal >= MIN_ORDER ? DELIVERY_COST : 0;
+            
+            // ⭐ Минимальная сумма зависит от способа получения
+            const minOrder = isPickup ? MIN_ORDER_PICKUP : MIN_ORDER_DELIVERY;
+            const delivery = isPickup ? 0 : (subtotal >= MIN_ORDER_DELIVERY ? DELIVERY_COST : 0);
             const total = subtotal + delivery;
 
-            if (subtotal < MIN_ORDER) {
+            if (subtotal < minOrder) {
                 container.innerHTML = `
                     <div class="cart-empty">
-                        <h2>⚠️ Минимальная сумма заказа ${MIN_ORDER} ₽</h2>
-                        <p>Ваша сумма: ${subtotal} ₽. Добавьте еще на ${MIN_ORDER - subtotal} ₽</p>
+                        <h2>⚠️ Минимальная сумма заказа ${minOrder} ₽</h2>
+                        <p>Ваша сумма: ${subtotal} ₽. Добавьте еще на ${minOrder - subtotal} ₽</p>
                         <a href="/" class="btn">🍽 Добавить блюда</a>
                     </div>
                 `;
@@ -754,10 +758,6 @@
             }
 
             const deliveryTimes = generateDeliveryTimes();
-            // Если самовывоз — меняем заголовок и стоимость доставки
-            const isPickup = deliveryMethod === 'pickup';
-            const currentDeliveryCost = isPickup ? 0 : DELIVERY_COST;
-            const currentDeliveryLabel = isPickup ? 'Самовывоз' : 'Доставка';
             
             let html = `
                 <div class="checkout-form">
@@ -765,8 +765,7 @@
 
                     <div class="form-row">
                         <div class="form-group">
-                            <label for="clientName">👤 Ваше имя <span class="required">*</span>
-                        </label>
+                            <label for="clientName">👤 Ваше имя <span class="required">*</span></label>
                             <input type="text" id="clientName" placeholder="Например: Иван" required>
                         </div>
                         <div class="form-group">
@@ -775,9 +774,7 @@
                         </div>
                     </div>
 
-                    
-
-                    <!-- Блок адреса доставки (показывается только при доставке) -->
+                    <!-- Блок адреса доставки -->
                     <div class="form-group" id="deliveryAddressBlock">
                         <label for="deliveryStreet" id="addressLabel">📍 Адрес доставки <span class="required">*</span></label>
                         <div style="display: flex; gap: 10px; flex-wrap: wrap;">
@@ -793,11 +790,10 @@
                             <input type="text" id="deliveryHouse" placeholder="Дом" required style="flex: 1; min-width: 80px;">
                             <input type="text" id="deliveryEntrance" placeholder="Подъезд" style="flex: 1; min-width: 80px;">
                             <input type="text" id="deliveryApartment" placeholder="Кв." style="flex: 1; min-width: 80px;">
-                            
                         </div>
                     </div>
 
-                    <!-- Блок адреса самовывоза (показывается только при самовывозе) -->
+                    <!-- Блок адреса самовывоза -->
                     <div class="form-group" id="pickupAddressBlock" style="display: none;">
                         <label>🏃 Адрес самовывоза</label>
                         <div style="background: #fcf9f7; border: 2px solid #e8d5c4; border-radius: 10px; padding: 12px 15px; font-size: 15px; color: #3d2b1f;">
@@ -846,6 +842,8 @@
                         </div>
                     </div>
 
+                    <div id="messageBottom" class="message"></div>
+
                     <div style="margin:15px 0;display:flex;align-items:flex-start;gap:10px;">
                         <input type="checkbox" id="pdConsent" required style="width:auto;margin-top:3px;flex-shrink:0;">
                         <label for="pdConsent" style="font-size:14px;font-weight:400;color:#5c3d2e;line-height:1.4;">
@@ -854,12 +852,22 @@
                         </label>
                     </div>
 
-                    <button class="btn-submit" id="submitOrder">Подтвердить заказ</button>
+                    <button class="btn-submit" id="submitOrder">${isPickup ? 'Оформить самовывоз' : 'Подтвердить заказ'}</button>
                 </div>
             `;
 
             container.innerHTML = html;
             console.log('✅ Рендеринг завершен');
+            
+            // Сброс подсветки при вводе
+            ['clientName', 'clientPhone', 'deliveryStreet', 'deliveryHouse'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) {
+                    el.addEventListener('input', function() {
+                        this.style.borderColor = '';
+                    });
+                }
+            });
 
             document.getElementById('submitOrder').addEventListener('click', submitOrder);
 
@@ -867,57 +875,71 @@
             if (isPickup) {
                 document.getElementById('deliveryAddressBlock').style.display = 'none';
                 document.getElementById('pickupAddressBlock').style.display = 'block';
-                document.getElementById('submitOrder').textContent = 'Оформить самовывоз';
             } else {
                 document.getElementById('deliveryAddressBlock').style.display = 'block';
                 document.getElementById('pickupAddressBlock').style.display = 'none';
             }
         }
 
-        
-
         // ============================================
         //  ОТПРАВКА ЗАКАЗА
         // ============================================
         async function submitOrder() {
             console.log('📤 Отправка заказа...');
-            const isPickup = deliveryMethod === 'pickup';
+            const isPickupLocal = deliveryMethod === 'pickup';
             
             const name = document.getElementById('clientName').value.trim();
+            const phone = document.getElementById('clientPhone').value.trim();
+            const deliveryTime = document.getElementById('deliveryTime').value;
+            const paymentMethod = document.getElementById('paymentMethod').value;
+            const comment = document.getElementById('comment').value.trim();
+
+            // ⭐ Объявляем ДО if, чтобы были доступны ниже
+            const street = document.getElementById('deliveryStreet')?.value.trim() || '';
+            const house = document.getElementById('deliveryHouse')?.value.trim() || '';
+            const apartment = document.getElementById('deliveryApartment')?.value.trim() || '';
+            const entrance = document.getElementById('deliveryEntrance')?.value.trim() || '';
+
+            // Проверки
+            if (!name) {
+                document.getElementById('clientName').style.borderColor = '#a50e0e';
+                showMessage('Пожалуйста, укажите ваше имя', 'error');
+                return;
+            } else {
+                document.getElementById('clientName').style.borderColor = '';
+            }
+
+            if (!phone || phone.length < 10) {
+                document.getElementById('clientPhone').style.borderColor = '#a50e0e';
+                showMessage('Пожалуйста, укажите корректный номер телефона', 'error');
+                return;
+            } else {
+                document.getElementById('clientPhone').style.borderColor = '';
+            }
+
+            if (!isPickupLocal && (!street || !house)) {
+                document.getElementById('deliveryStreet').style.borderColor = '#a50e0e';
+                document.getElementById('deliveryHouse').style.borderColor = '#a50e0e';
+                showMessage('Пожалуйста, выберите улицу и укажите дом', 'error');
+                return;
+            } else {
+                const streetEl = document.getElementById('deliveryStreet');
+                const houseEl = document.getElementById('deliveryHouse');
+                if (streetEl) streetEl.style.borderColor = '';
+                if (houseEl) houseEl.style.borderColor = '';
+            }
+
             if (!document.getElementById('pdConsent').checked) {
                 showMessage('Пожалуйста, дайте согласие на обработку персональных данных', 'error');
                 return;
             }
-            const phone = document.getElementById('clientPhone').value.trim();
-            const deliveryTime = document.getElementById('deliveryTime').value;
-            // Если выбрано "Ближайшее время" — подставляем now + 1 час
-            let deliveryTimeValue = deliveryTime;
-            if (deliveryTime === 'asap') {
-                const now = new Date();
-                now.setHours(now.getHours() + 1);
-                now.setMinutes(Math.ceil(now.getMinutes() / 10) * 10, 0, 0);
-                deliveryTimeValue = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
-            }
 
-            const paymentMethod = document.getElementById('paymentMethod').value;
-            const comment = document.getElementById('comment').value.trim();
-
+            // Формируем адрес
             let address;
-
-            if (isPickup) {
+            if (isPickupLocal) {
                 address = 'Рождественская ул., 10, стр. 3, п. г. т. Сабурово';
             } else {
-                const street = document.getElementById('deliveryStreet').value.trim();
-                const house = document.getElementById('deliveryHouse').value.trim();
-                const apartment = document.getElementById('deliveryApartment').value.trim();
-                const entrance = document.getElementById('deliveryEntrance').value.trim();
-
-                if (!street || !house) {
-                    showMessage('Пожалуйста, выберите улицу и укажите дом', 'error');
-                    return;
-                }
-
-                if (street === 'other') {
+                if (street === 'other' || street === 'Позвонить узнать улицу') {
                     address = `Другая улица (уточнить у клиента), д. ${house}`;
                 } else {
                     address = `${street}, д. ${house}`;
@@ -926,17 +948,14 @@
                 if (entrance) address += `, подъезд ${entrance}`;
             }
 
-            if (!name) {
-                showMessage('Пожалуйста, укажите ваше имя', 'error');
-                return;
+            // Время
+            let deliveryTimeValue = deliveryTime;
+            if (deliveryTime === 'asap') {
+                const now = new Date();
+                now.setHours(now.getHours() + 1);
+                now.setMinutes(Math.ceil(now.getMinutes() / 10) * 10, 0, 0);
+                deliveryTimeValue = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
             }
-
-            if (!phone || phone.length < 10) {
-                showMessage('Пожалуйста, укажите корректный номер телефона', 'error');
-                return;
-            }
-
-            
 
             const cart = getCart();
             if (cart.length === 0) {
@@ -945,8 +964,9 @@
             }
 
             const subtotal = cart.reduce((sum, item) => sum + (item.price || 0) * (item.quantity || 1), 0);
-            if (subtotal < MIN_ORDER) {
-                showMessage(`Минимальная сумма заказа ${MIN_ORDER} ₽`, 'error');
+            const minOrder = isPickupLocal ? MIN_ORDER_PICKUP : MIN_ORDER_DELIVERY;
+            if (subtotal < minOrder) {
+                showMessage(`Минимальная сумма заказа ${minOrder} ₽`, 'error');
                 return;
             }
 
@@ -954,10 +974,7 @@
             btn.disabled = true;
             btn.textContent = '⏳ Отправка...';
 
-            
-            const currentDeliveryCost = isPickup ? 0 : (subtotal >= MIN_ORDER ? DELIVERY_COST : 0);
-
-            
+            const currentDeliveryCost = isPickupLocal ? 0 : (subtotal >= MIN_ORDER_DELIVERY ? DELIVERY_COST : 0);
 
             const orderData = {
                 client_name: name,
@@ -1022,13 +1039,12 @@
                     let messageText = '';
                     if (deliveryTime === 'asap') {
                         messageText = `🚀 Оператор свяжется с вами в ближайшее время для уточнения времени доставки.`;
-                    } else if (isPickup) {
+                    } else if (isPickupLocal) {
                         messageText = `Ждем вас к ${timeStr} ${dateStr}.\nОператор свяжется с вами для подтверждения.`;
                     } else {
                         messageText = `Ожидайте доставку к ${timeStr} ${dateStr}.\nОператор свяжется с вами для подтверждения.`;
                     }
 
-                   
                     document.getElementById('successMessage').textContent = messageText;
 
                     const modal = document.getElementById('successModal');
@@ -1067,14 +1083,16 @@
         //  СООБЩЕНИЯ
         // ============================================
         function showMessage(text, type = 'info') {
-            const messageEl = document.getElementById('message');
-            if (!messageEl) return;
-            messageEl.textContent = text;
-            messageEl.className = 'message ' + type;
-            messageEl.style.display = 'block';
-            setTimeout(() => {
-                messageEl.style.display = 'none';
-            }, 5000);
+            // Показываем только в нижней плашке (над чекбоксом)
+            const messageBottom = document.getElementById('messageBottom');
+            if (messageBottom) {
+                messageBottom.textContent = text;
+                messageBottom.className = 'message ' + type;
+                messageBottom.style.display = 'block';
+                setTimeout(() => {
+                    messageBottom.style.display = 'none';
+                }, 5000);
+            }
         }
 
         // ============================================
@@ -1091,35 +1109,6 @@
             
             renderCheckout();
         });
-
-        
-
-        
-    </script>
-
-    <!-- ========== COOKIE-БАННЕР ========== -->
-    <div id="cookieBanner" style="position:fixed;bottom:0;left:0;right:0;background:#3e2723;color:#fff;padding:15px 20px;z-index:99999;display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap;box-shadow:0 -4px 20px rgba(0,0,0,0.3);">
-        <span style="font-size:14px;line-height:1.5;max-width:700px;">
-            Мы используем cookie для работы сайта и аналитики. 
-            <a href="/privacy/" style="color:#d4a373;text-decoration:underline;">Политика обработки ПДн</a>
-        </span>
-        <div style="display:flex;gap:10px;flex-shrink:0;">
-            <button onclick="acceptCookies()" style="background:#e67e22;color:#fff;border:none;padding:8px 20px;border-radius:8px;cursor:pointer;font-weight:600;font-size:14px;">Принять</button>
-            <button onclick="declineCookies()" style="background:transparent;color:#fff;border:1px solid #fff;padding:8px 20px;border-radius:8px;cursor:pointer;font-weight:600;font-size:14px;">Отклонить</button>
-        </div>
-    </div>
-    <script>
-    function acceptCookies() {
-        localStorage.setItem('cookie_consent', 'accepted');
-        document.getElementById('cookieBanner').style.display = 'none';
-    }
-    function declineCookies() {
-        localStorage.setItem('cookie_consent', 'declined');
-        document.getElementById('cookieBanner').style.display = 'none';
-    }
-    if (localStorage.getItem('cookie_consent')) {
-        document.getElementById('cookieBanner').style.display = 'none';
-    }
     </script>
 
 </body>
