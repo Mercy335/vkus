@@ -18,6 +18,6 @@ from django.contrib import admin
 from django.urls import path, include  # добавили include
 
 urlpatterns = [
-    path('admin/', admin.site.urls),
+    path('vkusogon5233/', admin.site.urls),
     path('', include('bookings.urls')),  # добавили эту строку
 ]

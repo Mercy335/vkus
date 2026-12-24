@@ -168,6 +168,18 @@
             border-color: #d4a373;
         }
 
+        .form-group select {
+            appearance: none;
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'><path fill='%235c3d2e' d='M6 8L1 3h10z'/></svg>");
+            background-repeat: no-repeat;
+            background-position: right 15px center;
+            background-size: 12px;
+            cursor: pointer;
+            padding-right: 40px;
+        }
+
         .form-group textarea {
             min-height: 60px;
             resize: vertical;
@@ -666,53 +678,20 @@
         //  ГЕНЕРАЦИЯ ВРЕМЕНИ ДОСТАВКИ
         // ============================================
         function generateDeliveryTimes() {
-            console.log('⏰ Генерация времени...');
-            const now = new Date();
-            
-            let minTime = new Date(now.getTime() + 60 * 60 * 1000);
-            
-            const minutes = minTime.getMinutes();
-            const roundedMinutes = Math.ceil(minutes / 10) * 10;
-            minTime.setMinutes(roundedMinutes);
-            minTime.setSeconds(0);
-            minTime.setMilliseconds(0);
-            
-            if (minTime.getMinutes() === 60) {
-                minTime.setHours(minTime.getHours() + 1);
-                minTime.setMinutes(0);
-            }
-            
+            console.log('⏰ Генерация времени (10:00–21:00, шаг 5 мин)...');
             const times = [];
-            const current = new Date(minTime);
-            let counter = 0;
-            const maxSlots = 50;
-            
-            while (counter < maxSlots) {
-                const hours = current.getHours();
-                const mins = current.getMinutes();
-                
-                if (hours > 23 || (hours === 23 && mins > 50)) {
-                    break;
-                }
-                
-                times.push(`${String(hours).padStart(2, '0')}:${String(mins).padStart(2, '0')}`);
-                current.setMinutes(current.getMinutes() + 10);
-                counter++;
-            }
-            
-            if (times.length === 0) {
-                const tomorrow = new Date(now);
-                tomorrow.setDate(tomorrow.getDate() + 1);
-                tomorrow.setHours(10, 0, 0, 0);
-                
-                const t = new Date(tomorrow);
-                while (t.getHours() < 23 || (t.getHours() === 23 && t.getMinutes() <= 50)) {
-                    times.push(`${String(t.getHours()).padStart(2, '0')}:${String(t.getMinutes()).padStart(2, '0')}`);
-                    t.setMinutes(t.getMinutes() + 10);
-                    if (times.length > 50) break;
+            const startHour = 10;
+            const endHour = 21;
+
+            for (let hour = startHour; hour <= endHour; hour++) {
+                for (let minute = 0; minute < 60; minute += 10) {
+                    // Для 21:00 — только 00 минут (последний слот 21:00)
+                    if (hour === endHour && minute > 0) break;
+                    const time = `${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}`;
+                    times.push(time);
                 }
             }
-            
+
             console.log('⏰ Сгенерировано слотов:', times.length);
             return times;
         }
@@ -805,7 +784,7 @@
                         <div class="form-group">
                             <label for="deliveryTime">${isPickup ? '🕐 Время получения' : '🕐 Время доставки'} <span class="required">*</span></label>
                             <select id="deliveryTime" required>
-                                <option value="asap">🚀 Ближайшее время (оператор уточнит)</option>
+                                <option value="asap">Ближайшее время (оператор уточнит)</option>
                                 ${deliveryTimes.map(time => `<option value="${time}">${time}</option>`).join('')}
                             </select>
                         </div>

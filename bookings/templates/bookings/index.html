@@ -186,15 +186,13 @@
 
         /* ПК: категории прилипают под шапкой (высота шапки ~81px) */
         @media (min-width: 769px) {
-            .menu-nav {
-                top: 66px;
-            }
+            
         }
 
         /* Мобилки: категории прилипают под шапкой (высота шапки на мобилке) */
         @media (max-width: 768px) {
             .menu-nav {
-                top: 157px;  /* ⭐ подбери под свою высоту шапки на мобилке */
+                  /* ⭐ подбери под свою высоту шапки на мобилке */
                 padding: 10px 0;
             }
 
@@ -352,6 +350,7 @@
             font-size: 22px;
             font-weight: 700;
             color: #8b4513;
+            margin-top: 5px;
         }
 
         .menu-item-price span {
@@ -427,7 +426,7 @@
         }
 
         .menu-item-body .btn-add-to-cart {
-            margin-top: auto;
+            margin-top: 10px;
         }
 
         /* ===== ПОДВАЛ ===== */
@@ -645,7 +644,8 @@
         .menu-item-weight {
             font-size: 13px;
             color: #a67c6b;
-            margin-top: 5px;
+            margin-top: auto;   /* ⭐ прижимает граммовку к низу (над ценой) */
+            padding-top: 10px;
         }
 
         @media (max-width: 480px) {
@@ -1290,7 +1290,7 @@
                     </div>
                     <div class="menu-item-body">
                         <div class="menu-item-name">Гамбургер</div>
-                        <div class="menu-item-desc">Томатный соус, специи, чеснок</div>
+                        <div class="menu-item-desc">Котлета говяжья, соус чесночный, соус томатный, булочка</div>
                         <div class="menu-item-weight">250 гр.</div>
                         <div class="menu-item-price">300 ₽ <span>/ порция</span></div>
                         <button class="btn-add-to-cart" data-id="29">🛒 В корзину</button>
@@ -1303,7 +1303,7 @@
                     </div>
                     <div class="menu-item-body">
                         <div class="menu-item-name">Чизбургер</div>
-                        <div class="menu-item-desc">Острая аджика, чеснок, специи</div>
+                        <div class="menu-item-desc">Котлеты говяжья, огурцы маринованные, сыр чеддер, соус красный, соус горчичный</div>
                         <div class="menu-item-weight">250 гр.</div>
                         <div class="menu-item-price">350 ₽ <span>/ порция</span></div>
                         <button class="btn-add-to-cart" data-id="30">🛒 В корзину</button>
@@ -1312,14 +1312,27 @@
 
                 <div class="menu-item">
                     <div class="menu-item-image">
-                        <img src="{% static 'bookings/images/BrendBur.jpg' %}" alt="Шефбургер" onerror="this.style.display='none'; this.parentElement.innerHTML='📷 Фото скоро'">
+                        <img src="{% static 'bookings/images/BrendBr.jpg' %}" alt="Шефбургер" onerror="this.style.display='none'; this.parentElement.innerHTML='📷 Фото скоро'">
                     </div>
                     <div class="menu-item-body">
                         <div class="menu-item-name">Шефбургер</div>
-                        <div class="menu-item-desc">Сметана, чеснок, зелень</div>
+                        <div class="menu-item-desc">Котлета говяжья, салат айсберг, помидоры, огурцы маринованные, свежие огурцы, сыр чеддер, соус гриль</div>
                         <div class="menu-item-weight">250 гр.</div>
                         <div class="menu-item-price">400 ₽ <span>/ порция</span></div>
                         <button class="btn-add-to-cart" data-id="31">🛒 В корзину</button>
+                    </div>
+                </div>
+
+                <div class="menu-item">
+                    <div class="menu-item-image">
+                        <img src="{% static 'bookings/images/BrendBur.jpg' %}" alt="Брендбургер" onerror="this.style.display='none'; this.parentElement.innerHTML='📷 Фото скоро'">
+                    </div>
+                    <div class="menu-item-body">
+                        <div class="menu-item-name">Шефбургер</div>
+                        <div class="menu-item-desc">Котлета говяжья, лист салата, лук, огурцы маринованные, помидор свежий, сыр чеддер, соус бренд и барбекю</div>
+                        <div class="menu-item-weight">250 гр.</div>
+                        <div class="menu-item-price">450 ₽ <span>/ порция</span></div>
+                        <button class="btn-add-to-cart" data-id="32">🛒 В корзину</button>
                     </div>
                 </div>
                 
@@ -1337,10 +1350,10 @@
                     </div>
                     <div class="menu-item-body">
                         <div class="menu-item-name">Удон с курицей</div>
-                        <div class="menu-item-desc">300 гр</div>
-                        <div class="menu-item-weight">250 гр.</div>
+                        <div class="menu-item-desc"></div>
+                        <div class="menu-item-weight">300 гр.</div>
                         <div class="menu-item-price">450 ₽ <span>/ порция</span></div>
-                        <button class="btn-add-to-cart" data-id="32">🛒 В корзину</button>
+                        <button class="btn-add-to-cart" data-id="33">🛒 В корзину</button>
                     </div>
                 </div>
 
@@ -1350,10 +1363,10 @@
                     </div>
                     <div class="menu-item-body">
                         <div class="menu-item-name">Удон с креветками</div>
-                        <div class="menu-item-desc">300 гр</div>
-                        <div class="menu-item-weight">250 гр.</div>
+                        <div class="menu-item-desc"></div>
+                        <div class="menu-item-weight">300 гр.</div>
                         <div class="menu-item-price">500 ₽ <span>/ порция</span></div>
-                        <button class="btn-add-to-cart" data-id="33">🛒 В корзину</button>
+                        <button class="btn-add-to-cart" data-id="34">🛒 В корзину</button>
                     </div>
                 </div>
 
@@ -1363,10 +1376,10 @@
                     </div>
                     <div class="menu-item-body">
                         <div class="menu-item-name">Рис с курицей</div>
-                        <div class="menu-item-desc">300 гр</div>
-                        <div class="menu-item-weight">250 гр.</div>
+                        <div class="menu-item-desc"></div>
+                        <div class="menu-item-weight">300 гр.</div>
                         <div class="menu-item-price">450 ₽ <span>/ порция</span></div>
-                        <button class="btn-add-to-cart" data-id="34">🛒 В корзину</button>
+                        <button class="btn-add-to-cart" data-id="35">🛒 В корзину</button>
                     </div>
                 </div>
 
@@ -1376,10 +1389,10 @@
                     </div>
                     <div class="menu-item-body">
                         <div class="menu-item-name">Рис с креветками</div>
-                        <div class="menu-item-desc">300 гр</div>
-                        <div class="menu-item-weight">250 гр.</div>
+                        <div class="menu-item-desc"></div>
+                        <div class="menu-item-weight">300 гр.</div>
                         <div class="menu-item-price">500 ₽ <span>/ порция</span></div>
-                        <button class="btn-add-to-cart" data-id="35">🛒 В корзину</button>
+                        <button class="btn-add-to-cart" data-id="36">🛒 В корзину</button>
                     </div>
                 </div>
                 
@@ -1397,10 +1410,10 @@
                     </div>
                     <div class="menu-item-body">
                         <div class="menu-item-name">Терияки</div>
-                        <div class="menu-item-desc">Острая аджика, чеснок, специи</div>
+                        <div class="menu-item-desc"></div>
                         <div class="menu-item-weight">50 гр.</div>
                         <div class="menu-item-price">50 ₽ <span>/ порция</span></div>
-                        <button class="btn-add-to-cart" data-id="36">🛒 В корзину</button>
+                        <button class="btn-add-to-cart" data-id="37">🛒 В корзину</button>
                     </div>
                 </div>
 
@@ -1413,7 +1426,7 @@
                         <div class="menu-item-desc">Сметана, чеснок, зелень</div>
                         <div class="menu-item-weight">50 гр.</div>
                         <div class="menu-item-price">50 ₽ <span>/ порция</span></div>
-                        <button class="btn-add-to-cart" data-id="37">🛒 В корзину</button>
+                        <button class="btn-add-to-cart" data-id="38">🛒 В корзину</button>
                     </div>
                 </div>
 
@@ -1423,10 +1436,10 @@
                     </div>
                     <div class="menu-item-body">
                         <div class="menu-item-name">Горчичный</div>
-                        <div class="menu-item-desc">Майонез, корнишоны, каперсы, зелень</div>
+                        <div class="menu-item-desc"></div>
                         <div class="menu-item-weight">50 гр.</div>
                         <div class="menu-item-price">50 ₽ <span>/ порция</span></div>
-                        <button class="btn-add-to-cart" data-id="38">🛒 В корзину</button>
+                        <button class="btn-add-to-cart" data-id="39">🛒 В корзину</button>
                     </div>
                 </div>
                 <div class="menu-item">
@@ -1435,10 +1448,10 @@
                     </div>
                     <div class="menu-item-body">
                         <div class="menu-item-name">Сырный</div>
-                        <div class="menu-item-desc">Сливочный сыр, сливки, специи</div>
+                        <div class="menu-item-desc"></div>
                         <div class="menu-item-weight">50 гр.</div>
                         <div class="menu-item-price">50 ₽ <span>/ порция</span></div>
-                        <button class="btn-add-to-cart" data-id="39">🛒 В корзину</button>
+                        <button class="btn-add-to-cart" data-id="40">🛒 В корзину</button>
                     </div>
                 </div>
                 <div class="menu-item">
@@ -1447,10 +1460,10 @@
                     </div>
                     <div class="menu-item-body">
                         <div class="menu-item-name">Кетчуп</div>
-                        <div class="menu-item-desc">Томатный кетчуп</div>
+                        <div class="menu-item-desc"></div>
                         <div class="menu-item-weight">50 гр.</div>
                         <div class="menu-item-price">50 ₽ <span>/ порция</span></div>
-                        <button class="btn-add-to-cart" data-id="40">🛒 В корзину</button>
+                        <button class="btn-add-to-cart" data-id="41">🛒 В корзину</button>
                     </div>
                 </div>
                 
@@ -1460,10 +1473,10 @@
                     </div>
                     <div class="menu-item-body">
                         <div class="menu-item-name">Томатный</div>
-                        <div class="menu-item-desc">Мёд, горчица, пряности</div>
+                        <div class="menu-item-desc"></div>
                         <div class="menu-item-weight">50 гр.</div>
                         <div class="menu-item-price">50 ₽ <span>/ порция</span></div>
-                        <button class="btn-add-to-cart" data-id="41">🛒 В корзину</button>
+                        <button class="btn-add-to-cart" data-id="42">🛒 В корзину</button>
                     </div>
                 </div>
             </div>
@@ -1724,7 +1737,6 @@
         //  ОБРАБОТЧИКИ ДЛЯ НОВЫХ КНОПОК
         // ============================================
 
-        // Кнопка "Выбрать блюда к столу"
         
 
         
@@ -1793,6 +1805,30 @@
     }
     if (localStorage.getItem('cookie_consent')) {
         document.getElementById('cookieBanner').style.display = 'none';
+    }
+
+    // ============================================
+    //  АВТОПОДСТРОЙКА TOP ДЛЯ .menu-nav
+    // ============================================
+    function setMenuNavTop() {
+        const header = document.querySelector('.header');
+        const menuNav = document.querySelector('.menu-nav');
+        if (header && menuNav) {
+            const headerHeight = header.offsetHeight;
+            menuNav.style.top = headerHeight + 'px';
+            console.log('📐 Высота шапки:', headerHeight, 'px → top для .menu-nav');
+        }
+    }
+
+    // При загрузке
+    document.addEventListener('DOMContentLoaded', setMenuNavTop);
+
+    // При изменении размера окна (поворот телефона, ресайз)
+    window.addEventListener('resize', setMenuNavTop);
+
+    // При загрузке шрифтов (может изменить высоту)
+    if (document.fonts) {
+        document.fonts.ready.then(setMenuNavTop);
     }
     </script>
 </body>
